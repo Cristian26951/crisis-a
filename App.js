@@ -144,6 +144,55 @@ export default function App() {
             <Text style={styles.body}>
               Tiempo total: {game.elapsed} segundos
             </Text>
+            <Text style={styles.section}>REVISIÓN DE RESPUESTAS</Text>
+            {LEVELS.map((level) => (
+              <View key={level.id}>
+                <Text style={styles.reviewLevel}>
+                  NIVEL {level.id} · {level.name}
+                </Text>
+                {level.questions.map((reviewQuestion) => {
+                  const answer = game.history.find(
+                    (item) => item.questionId === reviewQuestion.id,
+                  );
+                  const correct = answer?.correct === true;
+
+                  return (
+                    <View key={reviewQuestion.id} style={styles.reviewItem}>
+                      <Text style={styles.body}>{reviewQuestion.text}</Text>
+                      {reviewQuestion.options.map((option, index) => {
+                        const selected = answer?.choice === index;
+                        const isCorrect = reviewQuestion.correct === index;
+
+                        return (
+                          <Text
+                            key={`${reviewQuestion.id}-${index}`}
+                            style={[
+                              styles.reviewOption,
+                              isCorrect && styles.reviewCorrect,
+                              selected && !correct && styles.reviewIncorrect,
+                            ]}
+                          >
+                            {String.fromCharCode(65 + index)}. {option}
+                            {selected ? " — Tu elección" : ""}
+                            {isCorrect ? " — Respuesta correcta" : ""}
+                          </Text>
+                        );
+                      })}
+                      <Text
+                        style={[
+                          styles.reviewStatus,
+                          correct
+                            ? styles.reviewCorrect
+                            : styles.reviewIncorrect,
+                        ]}
+                      >
+                        {correct ? ":D Correcta" : ":P Incorrecta"}
+                      </Text>
+                    </View>
+                  );
+                })}
+              </View>
+            ))}
             <Pressable style={styles.primaryButton} onPress={handleRestart}>
               <Text style={styles.primaryText}>VOLVER A JUGAR</Text>
             </Pressable>
@@ -200,6 +249,22 @@ const styles = StyleSheet.create({
     fontSize: 12,
   },
   body: { color: "#344356", fontSize: 15, lineHeight: 22 },
+  reviewLevel: {
+    color: BRAND.dark,
+    fontSize: 14,
+    fontWeight: "800",
+    marginTop: 8,
+  },
+  reviewItem: {
+    borderTopWidth: 1,
+    borderTopColor: "#e4eaf0",
+    paddingTop: 10,
+    gap: 4,
+  },
+  reviewOption: { color: "#344356", fontSize: 14, lineHeight: 20 },
+  reviewStatus: { fontSize: 14, fontWeight: "800" },
+  reviewCorrect: { color: "#16855f" },
+  reviewIncorrect: { color: "#c0392b" },
   progress: { color: "#627387", fontSize: 13 },
   question: {
     color: "#1f2b39",
